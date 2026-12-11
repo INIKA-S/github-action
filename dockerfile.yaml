@@ -1,7 +1,7 @@
 
 FROM nginx:alpine
 
-COPY index.html /usr/share/nginx/html/index.html
+COPY webpage.html /usr/share/nginx/html/webpage.html
 
 EXPOSE 80
 
