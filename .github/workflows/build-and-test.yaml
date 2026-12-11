@@ -1,27 +1,34 @@
 
-build-and-test:
-  runs-on: ubuntu-latest
+name: Build and Test Website
 
-  steps:
-    - name: Checkout source code
-      uses: actions/checkout@v4
+on:
+  push:
+    branches:
+      - master
 
-    - name: Build Docker image
-      run: docker build -t my-website:v1 .
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
 
-    - name: Run Docker container
-      run: docker run -d -p 8080:80 --name my-website my-website:v1
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
 
-    - name: Test website
-      run: |
-        if curl --fail http://localhost:8080; then
-          echo "Website is accessible!"
-        else
-          echo "Website is not accessible!"
-          exit 1
-        fi
+      - name: Build Docker image
+        run: docker build -t my-website:v1 -f dockerfile.yaml .
 
-    - name: Stop container
-      if: always()
-      run: docker stop my-website || true
+      - name: Run Docker container
+        run: docker run -d -p 8080:80 --name my-website my-website:v1
 
+      - name: Test website
+        run: |
+          if curl --fail http://localhost:8080; then
+            echo "Website is accessible!"
+          else
+            echo "Website is not accessible!"
+            exit 1
+          fi
+
+      - name: Stop container
+        if: always()
+        run: docker stop my-website || true
